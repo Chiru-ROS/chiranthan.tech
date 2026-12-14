@@ -77,20 +77,23 @@
 
   // ----------------------------------------- a short clip plays while it is pointed at
   many('[data-clip]').forEach(function (pic) {
-    var host = pic.closest('a') || pic, v;
+    var host = pic.closest('a') || pic, v, timer;
     var start = function () {
       if (v) return;
-      v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.src = pic.dataset.clip; v.setAttribute('aria-hidden', 'true');
+      v = document.createElement('video'); v.muted = v.playsInline = true; v.loop = !touch; v.src = pic.dataset.clip; v.setAttribute('aria-hidden', 'true');
       v.addEventListener('playing', function () { if (v) pic.appendChild(v); }, { once: true });
       v.play().catch(function () {});
-    }, stop = function () { if (v) { v.pause(); v.remove(); v = null; } };
+      if (touch) { v.addEventListener('ended', stop); timer = setTimeout(stop, 4900); }                  // nobody asked for it there, so one short look
+    }, stop = function () { clearTimeout(timer); if (v) { v.pause(); v.remove(); v = null; } };
     if (!touch) { host.addEventListener('pointerenter', start); host.addEventListener('pointerleave', stop); }
     else if (motion && 'IntersectionObserver' in window && !(navigator.connection && navigator.connection.saveData))      // on a phone it plays while it is in the middle of the screen
       new IntersectionObserver(function (es) { if (es[0].isIntersecting) start(); else stop(); }, { rootMargin: '-25% 0px -25% 0px', threshold: .4 }).observe(pic);
   });
 
   // ---------------------------------------------- photos and videos open full screen
-  var shots = [].slice.call(document.querySelectorAll('[data-shot]')), list = [], now = 0, view, stage, words;
+  var shots = many('[data-shot]'), list = [], now = 0, view, stage, words;
+  if (document.querySelector('.gallery')) shots.sort(function (a, b) { return a.parentNode.style.order - b.parentNode.style.order; });      // the two columns are written one after the other
+  function zoomed() { return !!window.visualViewport && visualViewport.scale > 1.02; }
   function icon(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
   function make() {
     view = document.createElement('dialog'); view.className = 'view'; view.setAttribute('aria-label', 'Photo viewer');
@@ -100,10 +103,11 @@
     document.body.appendChild(view); stage = view.children[0]; words = view.children[1];
     view.querySelector('.prev').onclick = function () { step(-1); }; view.querySelector('.next-shot').onclick = function () { step(1); }; view.querySelector('.shut').onclick = function () { view.close(); };
     view.addEventListener('close', function () { stage.textContent = ''; list[now].focus({ preventScroll: true }); list[now].scrollIntoView({ block: 'nearest' }); });
-    document.addEventListener('keydown', function (e) { if (!view.open) return; if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); } if (e.key === 'ArrowRight') { step(1); e.preventDefault(); } });
+    document.addEventListener('keydown', function (e) { if (!view.open || e.target.tagName === 'VIDEO') return; if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); } if (e.key === 'ArrowRight') { step(1); e.preventDefault(); } });
     stage.addEventListener('click', function (e) { if (e.target === stage) view.close(); });
     var x0 = null;
-    stage.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    if (window.visualViewport) visualViewport.addEventListener('resize', function () { stage.style.touchAction = zoomed() ? 'auto' : ''; });      // zoomed in, a finger looks around
+    stage.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 && !zoomed() ? e.touches[0].clientX : null; }, { passive: true });
     stage.addEventListener('touchend', function (e) { var d = x0 === null ? 0 : e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 50) step(d < 0 ? 1 : -1); });
   }
   function show(i) {
@@ -144,14 +148,14 @@
   // ------------------------------------------------------------------- visitor count
   // One row per page opened: the page, the site it was opened from, and whether this browser is new here. Nothing about the person.
   // Open the site once with ?me on your own phone and computer, and they are left out.
-  var here = location.pathname.replace(/\/+$/, '') || '/', notMe = false;
-  if (/[?&]me\b/.test(location.search)) { kept('mine', '1'); notMe = true; }
+  var here = location.pathname.replace(/(\/index)?(\.html)?\/*$/, '') || '/', notMe = false;
+  if (/[?&]me\b/.test(location.search)) { kept('mine', '1'); notMe = true; if (history.replaceState) history.replaceState(null, '', location.pathname); }
   if (window.INBOX && location.hostname === 'chiranthan.tech' && !kept('mine') && !navigator.webdriver && navigator.sendBeacon) {
     var count = function () {
       if (document.hidden) { document.addEventListener('visibilitychange', count, { once: true }); return; }
       var from = ''; try { from = document.referrer && new URL(document.referrer).hostname; } catch (e) {}
       if (from === location.hostname) from = 'another page here';
-      navigator.sendBeacon(window.INBOX, JSON.stringify({ kind: 'visit', page: here, from: from, fresh: !kept('seen') })); kept('seen', '1');
+      if (navigator.sendBeacon(window.INBOX, JSON.stringify({ kind: 'visit', page: here, from: from, fresh: !kept('seen') }))) kept('seen', '1');
     };
     setTimeout(count, 2500);                                                        // long enough to be a look, not a slip
   }
@@ -185,16 +189,18 @@
   }
   function go(url) { setTimeout(function () { location.href = url; }, 350); }
   function find(q) {
-    q = q.toLowerCase();
-    return P.filter(function (p) { return p[0] === q || p[1].toLowerCase() === q; })[0] || P.filter(function (p) { return (p[0] + ' ' + p[1] + ' ' + p[2]).toLowerCase().indexOf(q) >= 0; })[0];
+    q = q.toLowerCase(); if (/^(my )?(delivery )?drone$/.test(q)) q = 'hoverparcel';
+    var first = function (test) { return P.filter(test)[0]; }, starts = function (t) { return (' ' + t.toLowerCase()).indexOf(' ' + q) >= 0; };
+    return first(function (p) { return p[0] === q || p[1].toLowerCase() === q; }) || first(function (p) { return (' ' + p[0] + ' ' + p[1].toLowerCase() + ' ').indexOf(' ' + q + ' ') >= 0; })
+      || first(function (p) { return starts(p[0] + ' ' + p[1]); }) || first(function (p) { return starts(p[2]); }) || first(function (p) { return (p[0] + ' ' + p[1] + ' ' + p[2]).toLowerCase().indexOf(q) >= 0; });
   }
   var DO = {
     help: function () { say('projects     all my builds'); say('open arm     one build'); say('gallery      every photo'); say('about        who I am'); say('message      write to me'); say('resume       my résumé'); say('visitors     how many came by'); say('surprise me  a random build'); say('clear        empty this box'); },
     projects: function () { P.forEach(function (p) { say(p[1], '', p[3]); }); },
-    open: function (q) { var p = q && find(q); if (p) { say('Opening ' + p[1] + '.'); go(p[3]); } else say(q ? 'I haven’t built “' + q + '” yet. Type projects to see what I have.' : 'Open what? Try open drone, or open arm.'); },
+    open: function (q) { if (/^(paper|gallery|photos|resume|résumé)/i.test(q)) { DO[/^paper/i.test(q) ? 'papercraft' : /^r/i.test(q) ? 'resume' : 'gallery'](); return; } var p = q && find(q); if (p) { say('Opening ' + p[1] + '.'); go(p[3]); } else say(q ? 'I haven’t built “' + q + '” yet. Type projects to see what I have.' : 'Open what? Try open drone, or open arm.'); },
     about: function () { say('I’m Chiranthan, a final-year electronics student in Bengaluru. I build robots and drones. I do the hardware, and AI helps me with the software.'); say('More about me', '', window.HOME + '#about'); },
-    contact: function () { [].forEach.call(document.querySelectorAll('.say a'), function (a) { say(a.textContent, '', a.href); }); },
-    message: function () { say('Write it in the box beside this one.'); note.scrollIntoView({ block: 'center' }); note.elements.name.focus({ preventScroll: true }); },
+    contact: function () { [].forEach.call(document.querySelectorAll('.say a'), function (a) { if (!a.closest('[hidden]')) say(a.textContent, '', a.href); }); },
+    message: function () { say('Write it in the message box.'); note.scrollIntoView({ block: 'center' }); note.elements.name.focus({ preventScroll: true }); },
     resume: function () { if (cv.length && !cv[0].hidden) { say('Open my résumé', '', base + '/resume.pdf'); } else say('It isn’t up yet. Ask me for it: type message.'); },
     visitors: function () {
       if (!window.INBOX) { say('The counter isn’t running yet.'); return; }
