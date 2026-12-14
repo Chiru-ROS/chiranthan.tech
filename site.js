@@ -140,10 +140,10 @@
   }
 
   // ------------------------------------------------------------------- the résumé
-  // Put resume.pdf in the published site and its links appear, with no rebuild.
+  // Put Chiranthan_G_Resume.pdf in the published site and its links appear, with no rebuild.
   var cv = many('[data-resume]'), base = window.HOME === '/' ? '' : window.HOME, kept = function (k, v) { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
   var showCv = function () { cv.forEach(function (x) { x.hidden = false; }); };
-  if (cv.length && cv[0].hidden && window.fetch) fetch(base + '/resume.pdf', { method: 'HEAD' }).then(function (r) { if (r.ok) showCv(); }).catch(function () {});
+  if (cv.length && cv[0].hidden && window.fetch) fetch(base + '/Chiranthan_G_Resume.pdf', { method: 'HEAD' }).then(function (r) { if (r.ok) showCv(); }).catch(function () {});
 
   // ------------------------------------------------------------------- visitor count
   // One row per page opened: the page, the site it was opened from, and whether this browser is new here. Nothing about the person.
@@ -201,7 +201,7 @@
     about: function () { say('I’m Chiranthan, a final-year electronics student at BMSIT, Bengaluru. I build robots and drones. I do the hardware, and AI helps me with the software.'); say('More about me', '', window.HOME + '#about'); },
     contact: function () { [].forEach.call(document.querySelectorAll('.say a'), function (a) { if (!a.closest('[hidden]')) say(a.textContent, '', a.href); }); },
     message: function () { say('Write it in the message box.'); note.scrollIntoView({ block: 'center' }); note.elements.name.focus({ preventScroll: true }); },
-    resume: function () { if (cv.length && !cv[0].hidden) { say('Open my résumé', '', base + '/resume.pdf'); } else say('It isn’t up yet. Ask me for it: type message.'); },
+    resume: function () { if (cv.length && !cv[0].hidden) { say('Open my résumé', '', base + '/Chiranthan_G_Resume.pdf'); } else say('It isn’t up yet. Ask me for it: type message.'); },
     visitors: function () {
       if (!window.INBOX) { say('The counter isn’t running yet.'); return; }
       var line = say('Counting…');
