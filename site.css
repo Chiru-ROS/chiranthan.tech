@@ -304,6 +304,8 @@ html:has(.view[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
+.say .iam { max-width: 52ch; margin-top: 22px; font-size: 17px; line-height: 1.5; color: #c9c8c2; } .iam a { color: var(--white); }
+
 /* ------------------------------------------------------------ the facts page */
 .who .line { max-width: 58ch; } .who .plate li { padding: 2px 0; } .who .portrait { margin: 0 0 30px; }
 .who section { padding: clamp(44px, 5.5vw, 84px) var(--pad) 0; } .who section h2 { margin-bottom: 20px; }
