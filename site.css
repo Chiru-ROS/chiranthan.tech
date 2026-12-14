@@ -106,7 +106,7 @@ h2 { font-size: clamp(30px, 3.6vw, 54px); line-height: 1.05; }
 #projects { margin-top: var(--gap); scroll-margin-top: 24px; }
 .txt { display: block; }
 .txt h2 { line-height: 1.02; }
-.lead, .job, .more a, .next { color: inherit; text-decoration: none; }
+.lead, .job, .more li a, .next { color: inherit; text-decoration: none; }
 
 .lead { display: grid; grid-template-columns: 1fr 1.15fr; background: var(--orange); }
 .lead .board, .build-hoverparcel .show .board { --board: var(--orange); --hole: #a84600; --part: var(--white); background-image: radial-gradient(var(--spot, 420px) circle at var(--lx, 62%) var(--ly, 8%), rgba(255, 220, 180, .55), transparent), radial-gradient(circle at 50% 50%, var(--hole) 0 3.4px, rgba(255, 220, 180, .6) 4px 4.8px, transparent 5.4px); }
@@ -141,7 +141,7 @@ h2 { font-size: clamp(30px, 3.6vw, 54px); line-height: 1.05; }
 
 .more { padding: var(--gap) var(--pad) 0; } .more p { margin-top: 30px; }
 .more ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(28px, 4vw, 72px); margin-top: 26px; }
-.more a { display: grid; grid-template-columns: 136px 1fr 48px; gap: 22px; align-items: center; padding: 14px 0; line-height: 1.35; }
+.more li a { display: grid; grid-template-columns: 136px 1fr 48px; gap: 22px; align-items: center; padding: 14px 0; line-height: 1.35; }
 .more .pic { height: 104px; }
 .more .pic.board { background-image: none; }
 .more .machine { width: auto; height: 74px; max-width: 108px; --sx: 3px; --sy: 4px; }
@@ -244,7 +244,7 @@ html:has(.view[open]) { overflow: hidden; }
 
 /* ---------------------------------------------------------------- smaller */
 @media (max-width: 1000px) {
-  .more ul { column-gap: 28px; } .more a { grid-template-columns: 96px 1fr; gap: 16px; align-items: start; } .more em { display: none; } .more .pic { height: 84px; } .more .machine { height: 58px; max-width: 78px; }
+  .more ul { column-gap: 28px; } .more li a { grid-template-columns: 96px 1fr; gap: 16px; align-items: start; } .more em { display: none; } .more .pic { height: 84px; } .more .machine { height: 58px; max-width: 78px; }
   .facts div { grid-template-columns: 150px 1fr; }
   .tool b { padding: 2px 7px 3px; }
   .lead li { grid-template-columns: 1fr; gap: 4px; }
@@ -274,11 +274,11 @@ html:has(.view[open]) { overflow: hidden; }
 }
 /* Only where there is a real pointer, so nothing stays stuck on after a tap. */
 @media (hover: hover) {
-  .lead:hover h2, .job:hover h2, .more a:hover strong, .next:hover strong { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .14em; }
+  .lead:hover h2, .job:hover h2, .more li a:hover strong, .next:hover strong { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .14em; }
   #shots a:hover b { opacity: 1; } .picks button:not([aria-pressed="true"]):hover, .view button:hover { background: var(--orange); color: var(--black); }
   .tool:hover .machine { --dy: -7px; --sy: 20px; --sx: 9px; }
   .tool:hover b, .btn:hover, .btn.plain:hover, .keys button:hover { background: var(--orange); color: var(--black); }
-  .more a:hover .pic.board { --board: var(--orange); --part: var(--white); }
+  .more li a:hover .pic.board { --board: var(--orange); --part: var(--white); }
   .end .btn:hover { background: var(--white); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
