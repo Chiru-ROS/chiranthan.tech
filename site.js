@@ -1,0 +1,154 @@
+// The light on the tool board follows the cursor, pictures lean a little towards it,
+// and the box at the bottom of the page takes typed commands. The site works without this file.
+(function () {
+  'use strict';
+  var root = document.documentElement;
+
+  // ---------------------------------------------------------------- light and lean
+  if (window.matchMedia('(hover: hover)').matches) document.querySelectorAll('[data-light]').forEach(function (el) {
+    var pics = el.matches('.board') ? [] : [].slice.call(el.querySelectorAll('.pic')), boards = el.matches('.board') ? [el] : pics;
+    el.addEventListener('pointermove', function (e) {
+      boards.forEach(function (b) {
+        var r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        x = Math.max(-.5, Math.min(.5, x)); y = Math.max(-.5, Math.min(.5, y));      // the cursor may be over the words beside it
+        b.style.setProperty('--lx', e.clientX - r.left + 'px'); b.style.setProperty('--ly', e.clientY - r.top + 'px');
+        // the shadow falls away from the light
+        b.style.setProperty('--sx', (-x * 22).toFixed(1) + 'px'); b.style.setProperty('--sy', (8 - y * 20).toFixed(1) + 'px');
+        if (pics.length) { var k = Math.min(r.width / 30, 16); b.style.setProperty('--dx', (x * k).toFixed(1) + 'px'); b.style.setProperty('--dy', (y * k).toFixed(1) + 'px'); }
+      });
+    }, { passive: true });
+    el.addEventListener('pointerleave', function () { boards.forEach(function (b) { ['--lx', '--ly', '--sx', '--sy', '--dx', '--dy'].forEach(function (v) { b.style.removeProperty(v); }); }); });
+  });
+
+  // ------------------------------------------------ "I build ..." types itself out
+  var typed = document.getElementById('typed'), still = document.getElementById('still');
+  if (typed) {
+    var lines = typed.dataset.words.split('|'), at0 = 0, len = lines[0].length, back = true, timer = 0, off = false, seen = true;
+    try { off = localStorage.getItem('typing') === 'off'; } catch (e) {}
+    var turn = function () {
+      timer = 0; if (off || !seen || document.hidden) return;
+      var w = lines[at0], wait;
+      if (back) { len--; wait = 30; if (len <= 0) { at0 = (at0 + 1) % lines.length; back = false; wait = 260; } }
+      else { w = lines[at0]; len++; wait = 62; if (len >= w.length) { back = true; wait = 2000; } }
+      typed.textContent = lines[at0].slice(0, Math.max(len, 0)) || '\u200b'; timer = setTimeout(turn, wait);
+    };
+    var wake = function (ms) { clearTimeout(timer); timer = setTimeout(turn, ms || 400); };
+    still.hidden = false;
+    var label = function () { still.textContent = off ? 'Play' : 'Pause'; still.setAttribute('aria-label', (off ? 'Play' : 'Pause') + ' the typing'); };
+    still.addEventListener('click', function () {
+      off = !off; label(); try { localStorage.setItem('typing', off ? 'off' : 'on'); } catch (e) {}
+      if (off) { clearTimeout(timer); len = lines[at0].length; back = true; typed.textContent = lines[at0]; } else wake(200);
+    });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen) wake(timer ? 600 : 400); }).observe(typed);
+    label(); wake(2600);
+  }
+  var toterm = document.getElementById('toterm');
+  if (toterm) toterm.addEventListener('click', function (e) {
+    e.preventDefault(); document.getElementById('term').scrollIntoView({ block: 'center' }); document.getElementById('cmd').focus({ preventScroll: true });
+  });
+
+  // ----------------------------------------- a short clip plays while it is pointed at
+  if (window.matchMedia('(hover: hover)').matches) document.querySelectorAll('[data-clip]').forEach(function (pic) {
+    var host = pic.closest('a') || pic, v;
+    host.addEventListener('pointerenter', function () {
+      v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.src = pic.dataset.clip; v.setAttribute('aria-hidden', 'true');
+      v.addEventListener('playing', function () { if (v) pic.appendChild(v); }, { once: true });
+      v.play().catch(function () {});
+    });
+    host.addEventListener('pointerleave', function () { if (v) { v.pause(); v.remove(); v = null; } });
+  });
+
+  // ---------------------------------------------- photos and videos open full screen
+  var shots = [].slice.call(document.querySelectorAll('[data-shot]')), list = [], now = 0, view, stage, words;
+  function icon(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+  function make() {
+    view = document.createElement('dialog'); view.className = 'view'; view.setAttribute('aria-label', 'Photo viewer');
+    view.innerHTML = '<div class="stage"></div><div class="words" aria-live="polite"></div>' +
+      '<button type="button" class="prev" aria-label="Previous">' + icon('M15 4 7 12l8 8') + '</button><button type="button" class="next-shot" aria-label="Next">' + icon('M9 4l8 8-8 8') + '</button>' +
+      '<button type="button" class="shut" aria-label="Close">' + icon('M5 5l14 14M19 5 5 19') + '</button>';
+    document.body.appendChild(view); stage = view.children[0]; words = view.children[1];
+    view.querySelector('.prev').onclick = function () { step(-1); }; view.querySelector('.next-shot').onclick = function () { step(1); }; view.querySelector('.shut').onclick = function () { view.close(); };
+    view.addEventListener('close', function () { stage.textContent = ''; list[now].focus({ preventScroll: true }); list[now].scrollIntoView({ block: 'nearest' }); });
+    document.addEventListener('keydown', function (e) { if (!view.open) return; if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); } if (e.key === 'ArrowRight') { step(1); e.preventDefault(); } });
+    stage.addEventListener('click', function (e) { if (e.target === stage) view.close(); });
+    var x0 = null;
+    stage.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    stage.addEventListener('touchend', function (e) { var d = x0 === null ? 0 : e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 50) step(d < 0 ? 1 : -1); });
+  }
+  function show(i) {
+    now = (i + list.length) % list.length;
+    var a = list[now], cap = a.dataset.cap || (a.parentNode.querySelector('figcaption') || {}).textContent || '', film = /\.mp4/.test(a.href), m = document.createElement(film ? 'video' : 'img');
+    if (film) { m.controls = m.loop = m.muted = m.autoplay = m.playsInline = true; } else m.alt = cap;
+    m.src = a.href; stage.textContent = ''; stage.appendChild(m);
+    words.textContent = ''; var s = document.createElement('span'); s.textContent = cap; words.appendChild(s);
+    if (a.dataset.to) { var l = document.createElement('a'); l.href = a.dataset.to; l.textContent = a.dataset.name; words.appendChild(l); }
+    var n = list[(now + 1) % list.length].href; if (!/\.mp4/.test(n)) new Image().src = n;
+  }
+  function step(d) { show(now + d); }
+  if (window.HTMLDialogElement) shots.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault(); if (!view) make();
+      list = shots.filter(function (x) { return !x.closest('[hidden]'); }); view.showModal(); show(list.indexOf(a)); view.querySelector('.next-shot').focus({ preventScroll: true });
+    });
+    var v = a.querySelector('video');
+    if (v && window.matchMedia('(hover: hover)').matches) { a.addEventListener('pointerenter', function () { v.play().catch(function () {}); }); a.addEventListener('pointerleave', function () { v.pause(); }); }
+  });
+  var picks = document.querySelector('.picks');
+  if (picks) {
+    picks.hidden = false;
+    picks.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      [].forEach.call(picks.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      [].forEach.call(document.querySelectorAll('#shots li'), function (li) { li.hidden = b.dataset.pick !== 'all' && li.dataset.g.split(' ').indexOf(b.dataset.pick) < 0; });
+    });
+  }
+
+  // ------------------------------------------------------------------- typed commands
+  var out = document.getElementById('out'), cmd = document.getElementById('cmd'), P = window.PROJECTS, past = [], at = 0;
+  if (!out) return;
+  function say(text, cls, href) {
+    var d = document.createElement('div'), t = d;
+    if (cls) d.className = cls;
+    if (href) { t = document.createElement('a'); t.href = href; d.appendChild(t); }
+    t.textContent = text; out.appendChild(d); return d;
+  }
+  function go(url) { setTimeout(function () { location.href = url; }, 350); }
+  function find(q) {
+    q = q.toLowerCase();
+    return P.filter(function (p) { return p[0] === q || p[1].toLowerCase() === q; })[0] || P.filter(function (p) { return (p[0] + ' ' + p[1] + ' ' + p[2]).toLowerCase().indexOf(q) >= 0; })[0];
+  }
+  var DO = {
+    help: function () { say('projects     all my builds'); say('open arm     one build'); say('gallery      every photo'); say('about        who I am'); say('contact      reach me'); say('surprise me  a random build'); say('clear        empty this box'); },
+    projects: function () { P.forEach(function (p) { say(p[1], '', p[3]); }); },
+    open: function (q) { var p = q && find(q); if (p) { say('Opening ' + p[1] + '.'); go(p[3]); } else say(q ? 'I haven’t built “' + q + '” yet. Type projects to see what I have.' : 'Open what? Try open drone, or open arm.'); },
+    about: function () { say('I’m Chiranthan, a final-year electronics student in Bengaluru. I build robots and drones. I do the hardware, and AI helps me with the software.'); say('More about me', '', window.HOME + '#about'); },
+    contact: function () { [].forEach.call(document.querySelectorAll('.say a'), function (a) { say(a.textContent, '', a.href); }); },
+    gallery: function () { say('Opening every photo and video.'); go((window.HOME === '/' ? '' : window.HOME) + '/gallery'); },
+    papercraft: function () { say('Opening my paper cars.'); go((window.HOME === '/' ? '' : window.HOME) + '/papercraft'); },
+    surprise: function () { var p = P[Math.floor(Math.random() * P.length)]; say('How about this: ' + p[2]); say('Open ' + p[1], '', p[3]); },
+    clear: function () { out.textContent = ''; },
+    sudo: function () { say('You don’t need permission here. Hire me instead.'); }
+  };
+  DO.hi = DO.hello = function () { say('Hello! Type help to see what this can do.'); };
+  DO.ls = DO.projects;
+  function run(raw) {
+    var t = raw.trim(); if (!t) return;
+    past.push(t); at = past.length;
+    var row = say('> ' + t, 'you');
+    var w = t.toLowerCase().split(/\s+/), f = Object.prototype.hasOwnProperty.call(DO, w[0]) && DO[w[0]], p;
+    if (f) f(t.split(/\s+/).slice(1).join(' '));
+    else if ((p = P.filter(function (x) { return x[0] === w.join('') || x[1].toLowerCase() === t.toLowerCase(); })[0])) DO.open(p[0]);
+    else say('I don’t know “' + t + '”. Type help to see what works.');
+    if (row.isConnected) out.scrollTop = row.offsetTop - 14;                          // the answer starts at the top of the box
+  }
+  cmd.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { run(cmd.value); cmd.value = ''; }
+    else if (e.key === 'ArrowUp' && at > 0) { cmd.value = past[--at]; e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { at = Math.min(at + 1, past.length); cmd.value = past[at] || ''; e.preventDefault(); }
+  });
+  document.querySelector('.keys').addEventListener('click', function (e) { if (e.target.matches('button')) run(e.target.textContent); });
+  out.addEventListener('click', function () { if (!String(window.getSelection())) cmd.focus({ preventScroll: true }); });
+  say('Or look around by typing.'); say('> open drone', 'you'); say('HoverParcel, my delivery drone', '', P[0][3]);
+})();

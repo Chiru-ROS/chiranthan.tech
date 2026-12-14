@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lights that follow your mood, by Chiranthan G</title>
+<meta name="description" content="A webcam reads your expression and the room’s colour changes to match.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lights that follow your mood, by Chiranthan G">
+<meta property="og:description" content="A webcam reads your expression and the room’s colour changes to match.">
+<meta property="og:url" content="https://chiranthan.tech/emotion">
+<meta property="og:image" content="https://chiranthan.tech/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#d8d7d2">
+<script>try { if (localStorage.getItem("typing") === "on") document.documentElement.className = "move"; } catch (e) {}</script>
+<link rel="icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Gothic+Expanded+One&family=Special+Gothic:wdth,wght@75..100,400..700&display=swap">
+<link rel="stylesheet" href="/site.css?4257a">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><a class="brand" href="/">Chiranthan G</a><nav aria-label="Main"><a href="/#projects">Projects</a><a href="/gallery">Gallery</a><a href="/#about">About</a><a href="#contact">Contact</a></nav></header>
+<main id="main" class="build build-emotion">
+  <h1>Lights that follow your mood</h1>
+  <p class="line">A webcam reads your expression and the room’s colour changes to match.</p>
+  
+  <div class="cols">
+    <dl class="plate"><div><dt>When</dt><dd>October 2025</dd></div><div><dt>Parts</dt><dd>Python, DeepFace, OpenCV, ESP32, LEDs, infrared sensors</dd></div></dl>
+    <div class="story"><div class="show" data-light><span class="pic board"><svg class="machine" viewBox="0 0 340 340" aria-hidden="true" focusable="false"><path class="s" d="M100 330Q100 296 170 296T240 330Z"/><rect class="s" x="158" y="214" width="24" height="90" rx="0"/><circle class="s" cx="170" cy="222" r="22"/><circle class="s" cx="170" cy="122" r="102"/><circle class="c" cx="170" cy="122" r="76"/><circle class="s" cx="170" cy="122" r="70"/><circle class="c" cx="170" cy="122" r="44"/><circle class="s" cx="170" cy="122" r="38"/><circle class="c" cx="156" cy="108" r="10"/><circle class="o" cx="259" cy="122" r="4.5"/><circle class="o" cx="252.2" cy="156.1" r="4.5"/><circle class="o" cx="232.9" cy="184.9" r="4.5"/><circle class="o" cx="204.1" cy="204.2" r="4.5"/><circle class="o" cx="170" cy="211" r="4.5"/><circle class="o" cx="135.9" cy="204.2" r="4.5"/><circle class="o" cx="107.1" cy="184.9" r="4.5"/><circle class="o" cx="87.8" cy="156.1" r="4.5"/><circle class="o" cx="81" cy="122" r="4.5"/><circle class="o" cx="87.8" cy="87.9" r="4.5"/><circle class="o" cx="107.1" cy="59.1" r="4.5"/><circle class="o" cx="135.9" cy="39.8" r="4.5"/><circle class="o" cx="170" cy="33" r="4.5"/><circle class="o" cx="204.1" cy="39.8" r="4.5"/><circle class="o" cx="232.9" cy="59.1" r="4.5"/><circle class="o" cx="252.2" cy="87.9" r="4.5"/><path class="w" d="M182 286C260 270 250 330 320 322" stroke-width="6"/></svg></span></div><p>DeepFace guesses the emotion on your face from the webcam. The computer tells an ESP32, and the ESP32 changes the LED colour. Infrared sensors also switch the lights off when nobody is there.</p></div>
+  </div>
+  
+  
+  <section class="wiring"><h2>How it works</h2><ol><li><strong>Webcam</strong><span>Sees your face.</span></li><li><strong>DeepFace</strong><span>Guesses the emotion.</span></li><li><strong>ESP32</strong><span>Gets the colour over a serial cable.</span></li><li><strong>LEDs</strong><span>Change to match.</span></li></ol></section>
+  <a class="next" href="/voice" data-light><span class="pic board"><svg class="machine" viewBox="0 0 290 360" aria-hidden="true" focusable="false"><rect class="s" x="40" y="20" width="200" height="320" rx="26"/><circle class="c" cx="80" cy="58" r="4.6"/><circle class="c" cx="80" cy="76" r="4.6"/><circle class="c" cx="80" cy="94" r="4.6"/><circle class="c" cx="100" cy="58" r="4.6"/><circle class="c" cx="100" cy="76" r="4.6"/><circle class="c" cx="100" cy="94" r="4.6"/><circle class="c" cx="120" cy="58" r="4.6"/><circle class="c" cx="120" cy="76" r="4.6"/><circle class="c" cx="120" cy="94" r="4.6"/><circle class="c" cx="140" cy="58" r="4.6"/><circle class="c" cx="140" cy="76" r="4.6"/><circle class="c" cx="140" cy="94" r="4.6"/><circle class="c" cx="160" cy="58" r="4.6"/><circle class="c" cx="160" cy="76" r="4.6"/><circle class="c" cx="160" cy="94" r="4.6"/><circle class="c" cx="180" cy="58" r="4.6"/><circle class="c" cx="180" cy="76" r="4.6"/><circle class="c" cx="180" cy="94" r="4.6"/><circle class="c" cx="200" cy="58" r="4.6"/><circle class="c" cx="200" cy="76" r="4.6"/><circle class="c" cx="200" cy="94" r="4.6"/><rect class="c" x="68" y="126" width="40" height="38" rx="7"/><rect class="c" x="120" y="126" width="40" height="38" rx="7"/><rect class="c" x="172" y="126" width="40" height="38" rx="7"/><rect class="c" x="68" y="176" width="40" height="38" rx="7"/><rect class="o" x="120" y="176" width="40" height="38" rx="7"/><rect class="c" x="172" y="176" width="40" height="38" rx="7"/><rect class="c" x="68" y="226" width="40" height="38" rx="7"/><rect class="c" x="120" y="226" width="40" height="38" rx="7"/><rect class="c" x="172" y="226" width="40" height="38" rx="7"/><rect class="c" x="68" y="276" width="40" height="38" rx="7"/><rect class="c" x="120" y="276" width="40" height="38" rx="7"/><rect class="c" x="172" y="276" width="40" height="38" rx="7"/><path class="w" d="M240 70H268V180" stroke-width="5"/></svg></span><span>Next build<strong>Keypad that speaks for you</strong></span></a>
+</main>
+<footer id="contact" class="end">
+  <div class="say"><h2>Need someone who builds robots?</h2>
+    <p>I’d like to hear from you. Write, call or message, whichever you like.</p>
+    <a class="btn" href="mailto:chirug174@gmail.com">chirug174@gmail.com</a>
+    <ul class="ways"><li><a href="tel:+919886828755">+91 98868 28755</a></li><li><a href="https://www.linkedin.com/in/chiru2005/" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="https://github.com/Chiru-ROS" target="_blank" rel="noopener">GitHub</a></li></ul></div>
+  <div class="term" id="term"><div id="out" aria-live="polite"></div>
+    <label class="ask"><span aria-hidden="true">&gt;</span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command" placeholder="type help"></label>
+    <div class="keys"><button type="button">projects</button><button type="button">open arm</button><button type="button">about</button><button type="button">surprise me</button></div></div>
+</footer>
+<script>window.PROJECTS=[["hoverparcel", "HoverParcel", "A drone that takes a delivery order from a web browser, flies by itself and lowers the parcel on a thread.", "/hoverparcel"], ["psu", "Shooting unit", "A rover that spots a target, follows it and fires foam darts. It only shoots when a person says so.", "/psu"], ["arm", "Robotic arm", "Move the small arm by hand, and a second arm does the same thing at the same moment.", "/arm"], ["agrobot", "Agrobot", "A small farm robot that ploughs and waters. Drive it from your phone, or let it steer around obstacles by itself.", "/agrobot"], ["fpv", "Camera drone", "A quadcopter that carries a phone, to record video from the air.", "/fpv"], ["jeep", "Jeep", "A radio-controlled car modelled on a Jeep Wrangler. I drew it, cut every panel and painted it by hand.", "/jeep"], ["rccar", "Drift car", "One of the first cars I built, with working headlights, indicators, brake lights and a spoiler.", "/rccar"], ["roborace", "Race bot", "A race robot built for speed and for getting over obstacles.", "/roborace"], ["soccer", "Soccer bot", "Four Mecanum wheels let it slide in any direction, with two arms in front to hold the ball.", "/soccer"], ["rcplane", "RC plane", "A radio-controlled plane I built from scratch, balanced and flew.", "/rcplane"], ["doctor", "Doctor", "A doctor drives it to a patient’s bedside from somewhere else.", "/doctor"], ["room", "Smart room", "Lights and fans come on when you walk in and go off when the room is empty.", "/room"], ["line", "Line follower", "A small, light robot that follows a line on the floor as fast as it can.", "/line"], ["turret", "Face turret", "Finds a face on camera and keeps a small laser pointed its way as the person moves.", "/turret"], ["hvac", "Climate control", "Reads the room’s temperature and air quality, then sets the fan and the vents by itself.", "/hvac"], ["glasses", "Glasses", "For visually impaired people: they sense what’s ahead and warn with sound or vibration.", "/glasses"], ["emotion", "Mood lights", "A webcam reads your expression and the room’s colour changes to match.", "/emotion"], ["voice", "Talking keypad", "For people who can’t speak: press a key and it says the phrase out loud.", "/voice"], ["workout", "Workout coach", "The one with no wires: a web app that talks you through a workout at home.", "/workout"]];window.HOME="/"</script>
+<script src="/site.js?4257a" defer></script>
+</body>
+</html>
