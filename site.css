@@ -273,6 +273,7 @@ html:has(.view[open]) { overflow: hidden; }
   .top nav { gap: 16px; } .top nav a { font-size: 17px; }
   #shots { --row: 150px; gap: 5px; } .view .stage { padding: 76px 0 0; } .view .words { padding: 14px 18px 84px; } .view .prev, .view .next-shot { top: auto; bottom: 16px; } .view .prev { left: 18px; } .view .next-shot { right: auto; left: 78px; }
   .top { flex-wrap: wrap; justify-content: flex-start; gap: 2px 20px; padding-top: 12px; padding-bottom: 12px; } .brand { flex-basis: 100%; }
+  .top nav { width: 100%; max-width: 420px; justify-content: space-between; gap: 8px; } .top nav a { font-size: min(17px, 4.3vw); }
   .more ul { grid-template-columns: 1fr; }
   .status { align-items: flex-start; font-size: 17px; } .intro .role { font-size: min(25px, 6.4vw); } .go .btn { flex: 1 1 auto; text-align: center; }
   .end { grid-template: "say" "note" "term" / minmax(0, 1fr); }
