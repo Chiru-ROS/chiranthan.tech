@@ -12,12 +12,13 @@
 <meta property="og:image" content="https://chiranthan.tech/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#d8d7d2">
-<script>try { if (localStorage.getItem("typing") === "on") document.documentElement.className = "move"; } catch (e) {}</script>
+<script>try { if (localStorage.getItem("typing") === "on") document.documentElement.className = "move"; } catch (e) {}
+document.documentElement.classList.add(document.documentElement.className || !matchMedia("(prefers-reduced-motion: reduce)").matches ? "lively" : "calm");</script>
 <link rel="icon" href="/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Gothic+Expanded+One&family=Special+Gothic:wdth,wght@75..100,400..700&display=swap">
-<link rel="stylesheet" href="/site.css?425e3">
+<link rel="stylesheet" href="/site.css?4d3b9">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -32,7 +33,7 @@
   </div>
   
   
-  <section class="wiring"><h2>How it works</h2><ol><li><strong>Sensors</strong><span>Measure temperature and air quality.</span></li><li><strong>Main ESP32</strong><span>Decides how much air the room needs.</span></li><li><strong>Second ESP32</strong><span>Handles the buttons and knob.</span></li><li><strong>Fan and vents</strong><span>The fan changes speed and a servo moves the vents.</span></li></ol></section>
+  <section class="wiring"><h2>How it works</h2><ol><li style="--n:0"><strong>Sensors</strong><span>Measure temperature and air quality.</span></li><li style="--n:1"><strong>Main ESP32</strong><span>Decides how much air the room needs.</span></li><li style="--n:2"><strong>Second ESP32</strong><span>Handles the buttons and knob.</span></li><li style="--n:3"><strong>Fan and vents</strong><span>The fan changes speed and a servo moves the vents.</span></li></ol></section>
   <a class="next" href="/glasses" data-light><span class="pic board"><svg class="machine" viewBox="0 0 410 190" aria-hidden="true" focusable="false"><path class="s" fill-rule="evenodd" d="M28 70Q30 52 52 50L170 46Q194 46 200 66L208 66Q214 46 238 46L356 50Q378 52 380 70L384 92L372 104Q372 168 310 170Q238 172 226 108Q222 92 204 92T182 108Q170 172 98 170Q36 168 36 104L24 92ZM58 72Q52 148 100 150Q152 150 164 88Q166 68 146 66L74 68Q60 68 58 72ZM350 72Q356 148 308 150Q256 150 244 88Q242 68 262 66L334 68Q348 68 350 72Z"/><rect class="o" x="168" y="18" width="72" height="32" rx="5"/><circle class="c" cx="188" cy="34" r="10"/><circle class="c" cx="220" cy="34" r="10"/><circle class="o" cx="188" cy="34" r="5"/><circle class="o" cx="220" cy="34" r="5"/><rect class="s" x="366" y="58" width="40" height="46" rx="5"/><path class="l" d="M376 70H396M376 80H396" stroke-width="3"/><path class="w" d="M240 30C300 14 350 24 384 58" stroke-width="5"/><rect class="s" x="2" y="70" width="30" height="18" rx="4"/></svg></span><span>Next build<strong>Glasses that warn of obstacles</strong></span></a>
 </main>
 <footer id="contact" class="end">
@@ -45,6 +46,6 @@
     <div class="keys"><button type="button">projects</button><button type="button">open arm</button><button type="button">about</button><button type="button">surprise me</button></div></div>
 </footer>
 <script>window.PROJECTS=[["hoverparcel", "HoverParcel", "A drone that takes a delivery order from a web browser, flies by itself and lowers the parcel on a thread.", "/hoverparcel"], ["psu", "Shooting unit", "A rover that spots a target, follows it and fires foam darts. It only shoots when a person says so.", "/psu"], ["arm", "Robotic arm", "Move the small arm by hand, and a second arm does the same thing at the same moment.", "/arm"], ["agrobot", "Agrobot", "A small farm robot that ploughs and waters. Drive it from your phone, or let it steer around obstacles by itself.", "/agrobot"], ["fpv", "Camera drone", "A quadcopter that carries a phone, to record video from the air.", "/fpv"], ["jeep", "Jeep", "A radio-controlled car modelled on a Jeep Wrangler. I drew it, cut every panel and painted it by hand.", "/jeep"], ["rccar", "Drift car", "One of the first cars I built, with working headlights, indicators, brake lights and a spoiler.", "/rccar"], ["roborace", "Race bot", "A race robot built for speed and for getting over obstacles.", "/roborace"], ["soccer", "Soccer bot", "Four Mecanum wheels let it slide in any direction, with two arms in front to hold the ball.", "/soccer"], ["rcplane", "RC plane", "A radio-controlled plane I built from scratch, balanced and flew.", "/rcplane"], ["doctor", "Doctor", "A doctor drives it to a patient’s bedside from somewhere else.", "/doctor"], ["room", "Smart room", "Lights and fans come on when you walk in and go off when the room is empty.", "/room"], ["line", "Line follower", "A small, light robot that follows a line on the floor as fast as it can.", "/line"], ["turret", "Face turret", "Finds a face on camera and keeps a small laser pointed its way as the person moves.", "/turret"], ["hvac", "Climate control", "Reads the room’s temperature and air quality, then sets the fan and the vents by itself.", "/hvac"], ["glasses", "Glasses", "For visually impaired people: they sense what’s ahead and warn with sound or vibration.", "/glasses"], ["emotion", "Mood lights", "A webcam reads your expression and the room’s colour changes to match.", "/emotion"], ["voice", "Talking keypad", "For people who can’t speak: press a key and it says the phrase out loud.", "/voice"], ["workout", "Workout coach", "The one with no wires: a web app that talks you through a workout at home.", "/workout"]];window.HOME="/"</script>
-<script src="/site.js?425e3" defer></script>
+<script src="/site.js?4d3b9" defer></script>
 </body>
 </html>

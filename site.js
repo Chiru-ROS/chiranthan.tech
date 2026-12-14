@@ -2,7 +2,34 @@
 // and the box at the bottom of the page takes typed commands. The site works without this file.
 (function () {
   'use strict';
-  var root = document.documentElement;
+  var root = document.documentElement, many = function (q) { return [].slice.call(document.querySelectorAll(q)); };
+  var motion = root.classList.contains('lively'), touch = window.matchMedia('(hover: none)').matches;
+
+  // --------------------------------------- things settle into place as they are reached
+  if ('IntersectionObserver' in window) {                                        // .calm (the device asks for less motion) only fades
+    var settle = many('.pic, .wiring'), vh = window.innerHeight;
+    settle.forEach(function (x) { if (x.getBoundingClientRect().top < vh) x.classList.add('in', 'stay'); });        // already on screen: leave it be
+    root.classList.add('anim');
+    var eye = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); eye.unobserve(e.target); } }); }, { threshold: .2 });
+    settle.forEach(function (x) { if (!x.classList.contains('in')) eye.observe(x); });
+  }
+
+  // ------------------ no mouse on a phone: there the light and the lean follow the scrolling
+  if (touch && motion) {
+    var boards = many('.board, .pic.photo'), due = false;
+    var sweep = function () {
+      due = false; var H = window.innerHeight;
+      boards.forEach(function (b) {
+        var r = b.getBoundingClientRect(); if (r.bottom < -40 || r.top > H + 40) return;
+        var t = Math.max(-.6, Math.min(.6, (r.top + r.height / 2) / H - .5));
+        b.style.setProperty('--lx', (50 + t * 90).toFixed(1) + '%'); b.style.setProperty('--ly', (45 - t * 110).toFixed(1) + '%');
+        b.style.setProperty('--sx', (-t * 16).toFixed(1) + 'px'); b.style.setProperty('--sy', (8 + t * 16).toFixed(1) + 'px');
+        if (!b.classList.contains('wall')) { var k = Math.min(r.width / 30, 12); b.style.setProperty('--dx', (t * k * .5).toFixed(1) + 'px'); b.style.setProperty('--dy', (t * k * -1.2).toFixed(1) + 'px'); }
+      });
+    };
+    window.addEventListener('scroll', function () { if (!due) { due = true; requestAnimationFrame(sweep); } }, { passive: true });
+    window.addEventListener('resize', sweep); sweep();
+  }
 
   // ---------------------------------------------------------------- light and lean
   if (window.matchMedia('(hover: hover)').matches) document.querySelectorAll('[data-light]').forEach(function (el) {
@@ -49,14 +76,17 @@
   });
 
   // ----------------------------------------- a short clip plays while it is pointed at
-  if (window.matchMedia('(hover: hover)').matches) document.querySelectorAll('[data-clip]').forEach(function (pic) {
+  many('[data-clip]').forEach(function (pic) {
     var host = pic.closest('a') || pic, v;
-    host.addEventListener('pointerenter', function () {
+    var start = function () {
+      if (v) return;
       v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.src = pic.dataset.clip; v.setAttribute('aria-hidden', 'true');
       v.addEventListener('playing', function () { if (v) pic.appendChild(v); }, { once: true });
       v.play().catch(function () {});
-    });
-    host.addEventListener('pointerleave', function () { if (v) { v.pause(); v.remove(); v = null; } });
+    }, stop = function () { if (v) { v.pause(); v.remove(); v = null; } };
+    if (!touch) { host.addEventListener('pointerenter', start); host.addEventListener('pointerleave', stop); }
+    else if (motion && 'IntersectionObserver' in window && !(navigator.connection && navigator.connection.saveData))      // on a phone it plays while it is in the middle of the screen
+      new IntersectionObserver(function (es) { if (es[0].isIntersecting) start(); else stop(); }, { rootMargin: '-25% 0px -25% 0px', threshold: .4 }).observe(pic);
   });
 
   // ---------------------------------------------- photos and videos open full screen
