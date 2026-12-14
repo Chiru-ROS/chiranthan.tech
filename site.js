@@ -135,6 +135,45 @@
     });
   }
 
+  // ------------------------------------------------------------------- the résumé
+  // Put resume.pdf in the published site and its links appear, with no rebuild.
+  var cv = many('[data-resume]'), base = window.HOME === '/' ? '' : window.HOME, kept = function (k, v) { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
+  var showCv = function () { cv.forEach(function (x) { x.hidden = false; }); };
+  if (cv.length && cv[0].hidden && window.fetch) fetch(base + '/resume.pdf', { method: 'HEAD' }).then(function (r) { if (r.ok) showCv(); }).catch(function () {});
+
+  // ------------------------------------------------------------------- visitor count
+  // One row per page opened: the page, the site it was opened from, and whether this browser is new here. Nothing about the person.
+  // Open the site once with ?me on your own phone and computer, and they are left out.
+  var here = location.pathname.replace(/\/+$/, '') || '/', notMe = false;
+  if (/[?&]me\b/.test(location.search)) { kept('mine', '1'); notMe = true; }
+  if (window.INBOX && location.hostname === 'chiranthan.tech' && !kept('mine') && !navigator.webdriver && navigator.sendBeacon) {
+    var count = function () {
+      if (document.hidden) { document.addEventListener('visibilitychange', count, { once: true }); return; }
+      var from = ''; try { from = document.referrer && new URL(document.referrer).hostname; } catch (e) {}
+      if (from === location.hostname) from = 'another page here';
+      navigator.sendBeacon(window.INBOX, JSON.stringify({ kind: 'visit', page: here, from: from, fresh: !kept('seen') })); kept('seen', '1');
+    };
+    setTimeout(count, 2500);                                                        // long enough to be a look, not a slip
+  }
+
+  // ------------------------------------------------------------------- the message box
+  var note = document.getElementById('note'), sent = document.getElementById('sent');
+  if (note) note.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = function (n) { return note.elements[n].value.trim(); }, send = note.querySelector('button');
+    var empty = ['name', 'contact', 'body'].filter(function (n) { return !v(n); })[0];
+    if (empty) { note.elements[empty].value = ''; note.reportValidity(); return; }
+    var byMail = 'mailto:' + note.dataset.to + '?subject=' + encodeURIComponent('Message from ' + v('name')) + '&body=' + encodeURIComponent(v('body') + '\n\n' + v('name') + '\n' + v('contact'));
+    var say = function (t, link) { sent.textContent = t; if (link) { var a = document.createElement('a'); a.href = byMail; a.textContent = link; sent.append(' ', a); } };
+    if (!window.INBOX) { say('Your email app should open with the message ready to send. If it doesn’t, write to ' + note.dataset.to + '.'); location.href = byMail; return; }
+    send.disabled = true; say('Sending…');
+    var stop = window.AbortController ? new AbortController() : null, late = setTimeout(function () { if (stop) stop.abort(); }, 25000);
+    fetch(window.INBOX, { method: 'POST', body: JSON.stringify({ kind: 'message', name: v('name'), contact: v('contact'), text: v('body'), trap: v('trap'), page: here }), signal: stop ? stop.signal : undefined })
+      .then(function (r) { return r.json(); }).then(function (r) { if (!r.ok) throw 0; note.reset(); say('Sent. Thank you, I’ll reply soon.'); })
+      .catch(function () { say('That didn’t go through. Your message is still here: try again, or', 'send it by email'); })
+      .then(function () { clearTimeout(late); send.disabled = false; });
+  });
+
   // ------------------------------------------------------------------- typed commands
   var out = document.getElementById('out'), cmd = document.getElementById('cmd'), P = window.PROJECTS, past = [], at = 0;
   if (!out) return;
@@ -150,11 +189,18 @@
     return P.filter(function (p) { return p[0] === q || p[1].toLowerCase() === q; })[0] || P.filter(function (p) { return (p[0] + ' ' + p[1] + ' ' + p[2]).toLowerCase().indexOf(q) >= 0; })[0];
   }
   var DO = {
-    help: function () { say('projects     all my builds'); say('open arm     one build'); say('gallery      every photo'); say('about        who I am'); say('contact      reach me'); say('surprise me  a random build'); say('clear        empty this box'); },
+    help: function () { say('projects     all my builds'); say('open arm     one build'); say('gallery      every photo'); say('about        who I am'); say('message      write to me'); say('resume       my résumé'); say('visitors     how many came by'); say('surprise me  a random build'); say('clear        empty this box'); },
     projects: function () { P.forEach(function (p) { say(p[1], '', p[3]); }); },
     open: function (q) { var p = q && find(q); if (p) { say('Opening ' + p[1] + '.'); go(p[3]); } else say(q ? 'I haven’t built “' + q + '” yet. Type projects to see what I have.' : 'Open what? Try open drone, or open arm.'); },
     about: function () { say('I’m Chiranthan, a final-year electronics student in Bengaluru. I build robots and drones. I do the hardware, and AI helps me with the software.'); say('More about me', '', window.HOME + '#about'); },
     contact: function () { [].forEach.call(document.querySelectorAll('.say a'), function (a) { say(a.textContent, '', a.href); }); },
+    message: function () { say('Write it in the box beside this one.'); note.scrollIntoView({ block: 'center' }); note.elements.name.focus({ preventScroll: true }); },
+    resume: function () { if (cv.length && !cv[0].hidden) { say('Open my résumé', '', base + '/resume.pdf'); } else say('It isn’t up yet. Ask me for it: type message.'); },
+    visitors: function () {
+      if (!window.INBOX) { say('The counter isn’t running yet.'); return; }
+      var line = say('Counting…');
+      fetch(window.INBOX).then(function (r) { return r.json(); }).then(function (r) { if (!(r.people >= 0)) throw 0; line.textContent = r.people === 1 ? 'One person so far. You, probably.' : r.people + ' people have looked around here.'; }).catch(function () { line.textContent = 'I couldn’t count just now. Try again in a minute.'; });
+    },
     gallery: function () { say('Opening every photo and video.'); go((window.HOME === '/' ? '' : window.HOME) + '/gallery'); },
     papercraft: function () { say('Opening my paper cars.'); go((window.HOME === '/' ? '' : window.HOME) + '/papercraft'); },
     surprise: function () { var p = P[Math.floor(Math.random() * P.length)]; say('How about this: ' + p[2]); say('Open ' + p[1], '', p[3]); },
@@ -162,7 +208,7 @@
     sudo: function () { say('You don’t need permission here. Hire me instead.'); }
   };
   DO.hi = DO.hello = function () { say('Hello! Type help to see what this can do.'); };
-  DO.ls = DO.projects;
+  DO.ls = DO.projects; DO.cv = DO.resume; DO.visits = DO.visitors; DO.write = DO.message;
   function run(raw) {
     var t = raw.trim(); if (!t) return;
     past.push(t); at = past.length;
@@ -181,4 +227,5 @@
   document.querySelector('.keys').addEventListener('click', function (e) { if (e.target.matches('button')) run(e.target.textContent); });
   out.addEventListener('click', function () { if (!String(window.getSelection())) cmd.focus({ preventScroll: true }); });
   say('Or look around by typing.'); say('> open drone', 'you'); say('HoverParcel, my delivery drone', '', P[0][3]);
+  if (notMe) { out.textContent = ''; say('Done. Visits from this browser won’t be counted.'); document.getElementById('term').scrollIntoView({ block: 'center' }); }
 })();
