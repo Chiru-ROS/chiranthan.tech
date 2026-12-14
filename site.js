@@ -198,7 +198,7 @@
     help: function () { say('projects     all my builds'); say('open arm     one build'); say('gallery      every photo'); say('about        who I am'); say('message      write to me'); say('resume       my résumé'); say('visitors     how many came by'); say('surprise me  a random build'); say('clear        empty this box'); },
     projects: function () { P.forEach(function (p) { say(p[1], '', p[3]); }); },
     open: function (q) { if (/^(paper|gallery|photos|resume|résumé)/i.test(q)) { DO[/^paper/i.test(q) ? 'papercraft' : /^r/i.test(q) ? 'resume' : 'gallery'](); return; } var p = q && find(q); if (p) { say('Opening ' + p[1] + '.'); go(p[3]); } else say(q ? 'I haven’t built “' + q + '” yet. Type projects to see what I have.' : 'Open what? Try open drone, or open arm.'); },
-    about: function () { say('I’m Chiranthan, a final-year electronics student at BMSIT, Bengaluru. I build robots and drones. I do the hardware, and AI helps me with the software.'); say('More about me', '', window.HOME + '#about'); },
+    about: function () { say('I’m Chiranthan, a final-year electronics student at BMSIT, Bengaluru. I build robots and drones. I do the hardware, and AI helps me with the software.'); say('All the facts', '', base + '/about'); },
     contact: function () { [].forEach.call(document.querySelectorAll('.say a'), function (a) { if (!a.closest('[hidden]')) say(a.textContent, '', a.href); }); },
     message: function () { say('Write it in the message box.'); note.scrollIntoView({ block: 'center' }); note.elements.name.focus({ preventScroll: true }); },
     resume: function () { if (cv.length && !cv[0].hidden) { say('Open my résumé', '', base + '/Chiranthan_G_Resume.pdf'); } else say('It isn’t up yet. Ask me for it: type message.'); },
@@ -214,7 +214,7 @@
     sudo: function () { say('You don’t need permission here. Hire me instead.'); }
   };
   DO.hi = DO.hello = function () { say('Hello! Type help to see what this can do.'); };
-  DO.ls = DO.projects; DO.cv = DO.resume; DO.visits = DO.visitors; DO.write = DO.message;
+  DO.ls = DO.projects; DO.cv = DO.resume; DO.visits = DO.visitors; DO.write = DO.message; DO.who = DO.whois = DO.about;
   function run(raw) {
     var t = raw.trim(); if (!t) return;
     past.push(t); at = past.length;

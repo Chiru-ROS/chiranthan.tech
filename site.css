@@ -304,6 +304,14 @@ html:has(.view[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
+/* ------------------------------------------------------------ the facts page */
+.who .line { max-width: 58ch; } .who .plate li { padding: 2px 0; } .who .portrait { margin: 0 0 30px; }
+.who section { padding: clamp(44px, 5.5vw, 84px) var(--pad) 0; } .who section h2 { margin-bottom: 20px; }
+.who .facts div { grid-template-columns: minmax(220px, 1fr) 2.1fr; gap: 4px clamp(32px, 5vw, 90px); padding: 12px 0; } .who .facts dd { max-width: 62ch; }
+.made li { max-width: 78ch; padding: 6px 0; } .made a { font-weight: 700; }
+.asked { padding-bottom: var(--gap) !important; } .asked h3 { margin-top: 26px; font-size: 23px; line-height: 1.25; } .asked p { max-width: 66ch; margin-top: 6px; }
+@media (max-width: 760px) { .who .facts div { grid-template-columns: 1fr; } }
+
 /* Motion, on phones and computers alike. The page head sets .lively, or .calm when the device asks for less motion:
    calm things fade in where they are. site.js adds .anim, so nothing stays hidden without it. */
 @keyframes hang { from { opacity: 0; translate: 0 -22px; rotate: -7deg; } 55% { opacity: 1; translate: 0 2px; rotate: 2.5deg; } }
